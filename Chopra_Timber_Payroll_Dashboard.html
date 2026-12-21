@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chopra Timber Store · Payroll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--gut:max(1.5rem,calc((100vw - 1760px) / 2));--bg:#E6ECE7;--card:#F8FAF7;--ink:#14312B;--mut:#587068;--line:#CBD7CF;--pine:#1F4D42;--gold:#D4A12A;--bronze:#A8643A;--ok:#2E7D4F;--late:#B5442D;--serif:'Fraunces',Georgia,serif;--sans:'Public Sans',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ring animation: the one moving moment */
+.ring{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none;stroke-dashoffset:0}}
+
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.login-art{background:var(--ink);color:#EAF1EC;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.6rem;padding:2rem;text-align:center}
+.login-art svg{width:min(340px,70%);height:auto}
+.login-art h1{font-size:2.2rem}
+.login-art p{margin:0;color:#9DB8AC}
+.login-form{align-self:center;justify-self:center;width:min(390px,90%);display:grid;gap:1rem;padding:2rem 0}
+.login-form h2{font-size:1.7rem}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#D5E0D8;border-radius:999px;padding:4px}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;padding:.5rem;border-radius:999px;cursor:pointer;font-weight:600;color:var(--mut)}
+.seg input:checked+span{background:var(--pine);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--gold)}
+.fld{display:grid;gap:.3rem;font-weight:600;font-size:.9rem}
+.fld input,.fld select,.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:.6rem .75rem;font-weight:400}
+.err{color:var(--late);min-height:1.4em;margin:0;font-weight:600}
+.btn{background:var(--pine);color:#fff;border:0;border-radius:10px;padding:.7rem 1.1rem;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--ink)}
+.btn.alt{background:transparent;color:var(--pine);border:1.5px solid var(--pine)}
+.btn.alt:hover{background:var(--pine);color:#fff}
+.btn.sm{padding:.3rem .8rem;font-size:.88rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.demo,.note{margin:0;font-size:.85rem;color:var(--mut)}
+.demo button{background:none;border:0;padding:0;margin-right:.7rem;color:var(--pine);font-weight:600;text-decoration:underline;cursor:pointer}
+
+/* shell */
+.top{background:var(--ink);color:#EAF1EC;display:flex;align-items:center;gap:.8rem;padding:.7rem var(--gut);flex-wrap:wrap}
+.top svg{width:34px;height:34px}
+.top b{font-family:var(--serif);font-size:1.1rem}
+.top .sp{flex:1}
+.top .who{font-size:.9rem;color:#B9CEC4}
+.top .btn.alt{color:#EAF1EC;border-color:#6E8A7F;padding:.4rem .8rem}
+.top .btn.alt:hover{background:#EAF1EC;color:var(--ink)}
+.tabs{display:flex;gap:.3rem;padding:.6rem var(--gut) 0}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:.6rem .9rem;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+main.page{padding:1.4rem var(--gut) 2.4rem;display:grid;gap:1.3rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem}
+.card h2{font-size:1.25rem;margin-bottom:.6rem}
+.row{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.row .sp{flex:1}
+.mut{color:var(--mut);font-size:.9rem}
+.mini{padding:.4rem .6rem;width:100%;max-width:120px}
+
+.na{font-size:.85rem;padding:.2rem .7rem;border:1px dashed var(--line);border-radius:999px;white-space:nowrap}
+/* charts and checks */
+.vb{max-width:760px;display:flex;gap:1rem;align-items:flex-end;height:170px;padding-top:.4rem}
+.vb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.25rem;font-size:.82rem;color:var(--mut)}
+.vb b{color:var(--ink);font-size:.85rem}
+.vb i{width:56%;max-width:64px;background:var(--pine);border-radius:6px 6px 0 0}
+.vb i.hl{background:var(--gold)}
+.mixbar{display:flex;height:22px;border-radius:11px;overflow:hidden;margin-top:.4rem}
+.mixbar i{display:block;background:var(--pine)}
+.mixbar i.x{background:var(--gold)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.checks li{padding-left:1.4rem;position:relative}
+.checks li::before{content:"";position:absolute;left:0;top:.5rem;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.checks .warn::before{background:var(--late)}.checks .ok::before{background:var(--ok)}
+.payday{display:grid;gap:.2rem;justify-items:start;border-left:2px solid var(--line);padding-left:1.2rem}
+.payday .big{font-size:1.6rem}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.9rem}
+.chk{display:flex;gap:.5rem;align-items:center;font-weight:600;font-size:.9rem}
+.fld small{font-weight:400}
+textarea{border:1px solid var(--line);border-radius:8px;padding:.6rem .75rem;font:inherit;background:#fff;width:100%}
+.tbl th[colspan]{background:#E9EFEA;color:var(--ink)}
+.form{align-items:start}
+.form .fld{min-width:0}
+.form .fld input,.form .fld select{width:100%}
+.noanim .ring{animation:none;stroke-dashoffset:0}
+.modal.wide{max-width:760px}
+.modal{max-height:90vh;overflow:auto}
+.flash{background:#D9EBDF;color:var(--ok);padding:.6rem 1rem;border-radius:10px;font-weight:600;margin:0}
+.gone td{opacity:.6}
+.link+.link{margin-left:.8rem}
+/* HR summary band */
+.band{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.band div{padding:.9rem 1rem;border-left:1px solid var(--line)}
+.band div:first-child{border-left:0;padding-left:0}
+.band b{display:block;font-family:var(--serif);font-size:1.9rem;line-height:1.1}
+.band span{font-size:.85rem;color:var(--mut)}
+.bar{display:grid;grid-template-columns:150px 1fr 90px;gap:.7rem;align-items:center;margin:.4rem 0;font-size:.9rem}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--pine)}
+
+/* tables */
+.tw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.tbl th{text-align:left;font-size:.8rem;color:var(--mut);font-weight:600;padding:.5rem .6rem;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+.tbl td{padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+.tbl .r{text-align:right}
+.chip{display:inline-block;padding:.1rem .6rem;border-radius:999px;font-size:.8rem;font-weight:600}
+.chip.ok{background:#D9EBDF;color:var(--ok)}
+.chip.late{background:#F4DAD3;color:var(--late)}
+.link{background:none;border:0;color:var(--pine);font-weight:600;text-decoration:underline;cursor:pointer;padding:0}
+
+/* employee */
+.hello h1{font-size:1.8rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.tl{list-style:none;display:flex;margin:1rem 0 .4rem;padding:0;max-width:760px}
+.tl li{flex:1;position:relative;padding-top:1.6rem;font-size:.9rem}
+.tl li::before{content:"";position:absolute;top:.35rem;left:0;width:14px;height:14px;border-radius:50%;background:var(--pine)}
+.tl li::after{content:"";position:absolute;top:.8rem;left:14px;right:0;height:2px;background:var(--pine)}
+.tl li:last-child::after{display:none}
+.tl li.late::before{background:var(--late)}
+.tl li.ok::before{background:var(--ok)}
+.tl b{display:block}
+.ctc{display:grid;grid-template-columns:230px 1fr;gap:1.2rem;align-items:center}
+.ctc svg{width:100%;height:auto}
+.big{font-family:var(--serif);font-size:2.2rem;font-weight:600;line-height:1.1}
+.lg{list-style:none;padding:0;margin:.8rem 0 0;display:grid;gap:.35rem}
+.lg li{display:flex;gap:.6rem;align-items:flex-start}
+.lg i{width:12px;height:12px;border-radius:50%;margin-top:.45rem;flex:none}
+.lg details{flex:1}
+.lg summary{display:flex;justify-content:space-between;gap:.5rem;cursor:pointer}
+.lg p{margin:.2rem 0 .3rem;color:var(--mut);font-size:.85rem}
+.slip{background:#fff;border:1px solid var(--line);border-top:3px dashed var(--ink);border-radius:4px 4px 14px 14px;padding:1.2rem 1.3rem}
+.slip h3{font-size:1.2rem}
+.slip .meta{display:grid;grid-template-columns:1fr 1fr;gap:.2rem 1rem;font-size:.88rem;color:var(--mut);margin:.5rem 0 1rem}
+.slip .meta b{color:var(--ink);font-weight:600}
+.slip .n{display:block;color:var(--mut);font-size:.8rem}
+.net{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);margin-top:.6rem;padding-top:.6rem}
+.net b{font-family:var(--serif);font-size:1.8rem}
+.modal{border:0;border-radius:14px;max-width:640px;width:94%;padding:1.2rem;background:var(--bg);box-shadow:0 20px 60px rgba(20,49,43,.35)}
+.modal::backdrop{background:rgba(20,49,43,.5)}
+.steps{display:flex;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 1rem;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;padding:.3rem .8rem;border-radius:999px;background:#D5E0D8;color:var(--mut);font-size:.88rem;font-weight:600}
+.steps li::before{content:counter(s) ". "}
+.steps li.on{background:var(--pine);color:#fff}
+.steps li.done{background:#D9EBDF;color:var(--ok)}
+
+@media (min-width:1500px){.band b{font-size:2.2rem}.card{padding:1.4rem 1.6rem}body{font-size:17px}}
+@media (max-width:760px){
+ .login{grid-template-columns:1fr}.login-art{padding:1.4rem}.login-art svg{width:140px}.login-art h1{font-size:1.6rem}
+ .cols,.ctc{grid-template-columns:1fr}.ctc svg{max-width:240px;margin:auto}
+ .band{grid-template-columns:1fr 1fr}.band div:nth-child(3){border-left:0;padding-left:0}
+ .bar{grid-template-columns:110px 1fr 70px}
+}
+#pr{display:none}
+@page{size:A4;margin:14mm}
+@media print{
+ body.printing{background:#fff}
+ body.printing #app{display:none}
+ body.printing #pr{display:block;max-width:175mm;margin:0 auto}
+ #pr .slip{border:1px solid #888;border-top:3px dashed #000;border-radius:0;break-inside:avoid;font-size:12pt}
+}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   Chopra Timber Store: Payroll & CTC Dashboard (prototype)
+   app.js, PART 1: sample data + salary rules
+
+   Everything here is SAMPLE data modelled on the December 2026 survey of
+   10 employees (CA1). Names are fictional. Employees CTS-001 to CTS-010
+   mirror survey respondents R1 to R10 (same department, employment type,
+   tenure band, pay band and pay components). CTS-011 to CTS-025 are added
+   in the same proportions to reach 25 employees.
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  /* ------------------------------------------------------------------
+     1. RULES: change numbers here and every screen updates
+     ------------------------------------------------------------------ */
+  const CONFIG = {
+    company: 'Chopra Timber Store',
+    dataNote: 'Sample data based on a survey of 10 employees (December 2026). Not real payroll.',
+    today: '2026-12-10',
+    currentMonth: '2026-12',            // month HR will run next
+    paidMonths: ['2026-09', '2026-10', '2026-11'],
+    workingDays: 26,                    // standard days in a pay month
+    hoursPerDay: 8,
+    otMultiplier: 2,                    // overtime paid at double the hourly rate
+    payDay: 5,                          // pay is due on this day of the next month
+    pf: { rate: 0.12, wageCap: 15000 }, // 12% of basic, on wages up to the cap (employee and employer each)
+    gratuityRate: 0.0481,               // 15/26 days per year of service, as a share of basic
+    festival: { month: '2026-10', permanentMonthsOfBasic: 1, otherFlat: 1500 },
+    demo: { hrUser: 'hr', hrPassword: 'hr123', employeePassword: 'emp123' }
+  };
+
+  /* Plain-language names and meanings, so every figure can be explained */
+  const COMPONENTS = {
+    basic:      { label: 'Basic salary',               group: 'pay',      explain: 'The core of your pay. PF and gratuity are worked out from it.' },
+    hra:        { label: 'House rent allowance',       group: 'pay',      explain: 'A housing allowance, worked out as a percentage of your basic salary.' },
+    medical:    { label: 'Medical allowance',          group: 'pay',      explain: 'A fixed amount each month towards medical expenses, the same whatever your basic salary.' },
+    conveyance: { label: 'Travel allowance',           group: 'pay',      explain: 'A fixed amount towards travel to work and customer visits.' },
+    ot:         { label: 'Overtime',                   group: 'extra',    explain: 'Extra hours worked, paid at double the normal hourly rate.' },
+    commission: { label: 'Sales commission',           group: 'extra',    explain: 'A share of the sales you handled this month.' },
+    incentive:  { label: 'Performance incentive',      group: 'extra',    explain: 'A fixed reward when the monthly sales target is met.' },
+    bonus:      { label: 'Festival bonus',             group: 'extra',    explain: 'Paid once a year, before the festival season.' },
+    bonusShare: { label: 'Festival bonus (monthly share)', group: 'bonus', explain: 'Your yearly festival bonus divided by 12, so you can see its value in your CTC.' },
+    pfEmployer: { label: 'Employer PF contribution',   group: 'employer', explain: 'The company pays this into your PF account on top of your salary.' },
+    gratuity:   { label: 'Gratuity set aside',         group: 'employer', explain: 'The company sets this aside each month. You receive it when you leave after the qualifying service period.' }
+  };
+
+  const DEDUCTIONS = {
+    pf:      { label: 'Provident fund (your share)', explain: 'You pay 12% of basic (on wages up to the PF limit). It is saved in your own PF account, and the company adds an equal amount.' },
+    absent:  { label: 'Absent days',                 explain: 'Pay for days you did not work, worked out from your monthly fixed pay.' },
+    advance: { label: 'Salary advance recovery',     explain: 'Repayment of an advance you took earlier, in monthly parts.' }
+  };
+
+  /* ------------------------------------------------------------------
+     2. THE 25 SAMPLE EMPLOYEES
+     basis: monthly = fixed monthly pay, daily = paid per day worked
+     Sales staff are monthly staff with commission and incentive on top.
+     ------------------------------------------------------------------ */
+  const D = { cut: 'Timber Cutting', load: 'Loading & Delivery', store: 'Store / Warehouse', sales: 'Sales', acc: 'Accounts / Admin' };
+
+  function E(o) {
+    const e = Object.assign({
+      basic: 0, hra: 0, medical: 0, conveyance: 0, dailyRate: 0,
+      otEligible: false, commissionPct: 0, salesTarget: 0, incentive: 0, salesAvg: 0,
+      pf: o.basis === 'monthly', festival: true, advance: null
+    }, o);
+    // overtime hourly rate, at double time
+    const hourly = e.basis === 'daily' ? e.dailyRate / CONFIG.hoursPerDay
+                                       : e.basic / CONFIG.workingDays / CONFIG.hoursPerDay;
+    e.otRate = e.otEligible ? Math.round(hourly * CONFIG.otMultiplier) : 0;
+    e.password = CONFIG.demo.employeePassword;
+    return e;
+  }
+
+  const EMPLOYEES = [
+    // ---- mirror survey respondents R1 to R10 -------------------------
+    E({ id: 'CTS-001', name: 'Jaswant Singh',     dept: D.store, role: 'Storekeeper',          type: 'Permanent',   basis: 'monthly', join: '2019-04-01', basic: 9000,  hra: 3600, medical: 1250, conveyance: 800,  otEligible: true, commissionPct: 0.3, salesTarget: 250000, incentive: 500,  salesAvg: 300000, mirrors: 'R1' }),
+    E({ id: 'CTS-002', name: 'Mohan Lal',         dept: D.cut,   role: 'Saw operator',         type: 'Permanent',   basis: 'monthly', join: '2025-06-10', basic: 8500,  hra: 3400, medical: 1250, otEligible: true, mirrors: 'R2' }),
+    E({ id: 'CTS-003', name: 'Aman Verma',        dept: D.sales, role: 'Sales executive',      type: 'Permanent',   basis: 'monthly', join: '2026-08-18', basic: 8000,  conveyance: 1500, commissionPct: 1.0, salesTarget: 300000, incentive: 1000, salesAvg: 350000, mirrors: 'R3' }),
+    E({ id: 'CTS-004', name: 'Sunil Kumar',       dept: D.cut,   role: 'Helper',               type: 'Temporary',   basis: 'daily',   join: '2026-08-28', dailyRate: 480, otEligible: true, festival: false, mirrors: 'R4' }),
+    E({ id: 'CTS-005', name: 'Davinder Pal',      dept: D.store, role: 'Store assistant',      type: 'Permanent',   basis: 'monthly', join: '2026-03-02', basic: 8500,  hra: 3400, medical: 1250, mirrors: 'R5' }),
+    E({ id: 'CTS-006', name: 'Lakhwinder Singh',  dept: D.load,  role: 'Loading supervisor',   type: 'Permanent',   basis: 'monthly', join: '2024-09-01', basic: 14000, hra: 5600, medical: 1250, mirrors: 'R6' }),
+    E({ id: 'CTS-007', name: 'Neha Sharma',       dept: D.acc,   role: 'Accounts executive',   type: 'Permanent',   basis: 'monthly', join: '2023-07-01', basic: 20000, hra: 8000, medical: 1250, mirrors: 'R7' }),
+    E({ id: 'CTS-008', name: 'Raju Yadav',        dept: D.load,  role: 'Loader',               type: 'Contractual', basis: 'daily',   join: '2026-04-20', dailyRate: 460, mirrors: 'R8' }),
+    E({ id: 'CTS-009', name: 'Tarsem Singh',      dept: D.cut,   role: 'Senior sawyer',        type: 'Permanent',   basis: 'monthly', join: '2019-11-01', basic: 16000, hra: 6400, medical: 1250, mirrors: 'R9' }),
+    E({ id: 'CTS-010', name: 'Bittu Kumar',       dept: D.load,  role: 'Loader',               type: 'Temporary',   basis: 'daily',   join: '2026-08-24', dailyRate: 470, mirrors: 'R10' }),
+    // ---- added in the same proportions -------------------------------
+    E({ id: 'CTS-011', name: 'Manjit Singh',      dept: D.cut,   role: 'Machine operator',     type: 'Permanent',   basis: 'monthly', join: '2022-02-01', basic: 11000, hra: 4400, medical: 1250, otEligible: true }),
+    E({ id: 'CTS-012', name: 'Harjinder Singh',   dept: D.cut,   role: 'Cutting foreman',      type: 'Permanent',   basis: 'monthly', join: '2021-05-15', basic: 15000, hra: 6000, medical: 1250 }),
+    E({ id: 'CTS-013', name: 'Vikas Kumar',       dept: D.cut,   role: 'Helper',               type: 'Temporary',   basis: 'daily',   join: '2026-07-01', dailyRate: 475, otEligible: true, advance: { amount: 1000, months: ['2026-10', '2026-11'] } }),
+    E({ id: 'CTS-014', name: 'Santosh Kumar',     dept: D.cut,   role: 'Helper',               type: 'Contractual', basis: 'daily',   join: '2026-05-10', dailyRate: 455, otEligible: true }),
+    E({ id: 'CTS-015', name: 'Pardeep Singh',     dept: D.load,  role: 'Truck driver',         type: 'Permanent',   basis: 'monthly', join: '2023-01-10', basic: 12500, hra: 5000, medical: 1250, conveyance: 1000, otEligible: true }),
+    E({ id: 'CTS-016', name: 'Jagdish Rai',       dept: D.load,  role: 'Delivery coordinator', type: 'Permanent',   basis: 'monthly', join: '2025-02-01', basic: 10500, hra: 4200, medical: 1250 }),
+    E({ id: 'CTS-017', name: 'Arjun Thakur',      dept: D.load,  role: 'Loader',               type: 'Temporary',   basis: 'daily',   join: '2026-06-01', dailyRate: 465, advance: { amount: 1000, months: ['2026-10', '2026-11'] } }),
+    E({ id: 'CTS-018', name: 'Dinesh Kumar',      dept: D.load,  role: 'Loader',               type: 'Temporary',   basis: 'daily',   join: '2026-07-15', dailyRate: 460 }),
+    E({ id: 'CTS-019', name: 'Parminder Singh',   dept: D.store, role: 'Store manager',        type: 'Permanent',   basis: 'monthly', join: '2020-08-01', basic: 17000, hra: 6800, medical: 1250 }),
+    E({ id: 'CTS-020', name: 'Anita Rani',        dept: D.store, role: 'Inventory clerk',      type: 'Permanent',   basis: 'monthly', join: '2024-03-01', basic: 9500,  hra: 3800, medical: 1250, advance: { amount: 1000, months: ['2026-10', '2026-11'] } }),
+    E({ id: 'CTS-021', name: 'Sahil Kumar',       dept: D.store, role: 'Helper',               type: 'Temporary',   basis: 'daily',   join: '2026-02-02', dailyRate: 450 }),
+    E({ id: 'CTS-022', name: 'Karan Mehta',       dept: D.sales, role: 'Sales executive',      type: 'Permanent',   basis: 'monthly', join: '2024-10-01', basic: 10000, conveyance: 1500, commissionPct: 1.0, salesTarget: 350000, incentive: 1000, salesAvg: 420000 }),
+    E({ id: 'CTS-023', name: 'Simran Kaur',       dept: D.sales, role: 'Sales coordinator',    type: 'Permanent',   basis: 'monthly', join: '2025-08-01', basic: 9500,  conveyance: 1500, commissionPct: 0.8, salesTarget: 300000, incentive: 1000, salesAvg: 380000 }),
+    E({ id: 'CTS-024', name: 'Rajesh Gupta',      dept: D.acc,   role: 'Accounts manager',     type: 'Permanent',   basis: 'monthly', join: '2018-04-01', basic: 24000, hra: 9600, medical: 1250 }),
+    E({ id: 'CTS-025', name: 'Pooja Bansal',      dept: D.acc,   role: 'Payroll assistant',    type: 'Permanent',   basis: 'monthly', join: '2025-01-06', basic: 14000, hra: 5600, medical: 1250 })
+  ];
+
+  /* ------------------------------------------------------------------
+     3. SMALL HELPERS
+     ------------------------------------------------------------------ */
+  const rupee = n => Math.round(n);
+  const inr = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const hraLabel = (hra, basic) => 'House rent allowance (' + (basic ? Math.round(hra / basic * 100) : 0) + '% of basic)';
+  const medLabel = m => 'Medical allowance (fixed ' + inr(m) + ' a month)';
+  const byId = id => EMPLOYEES.find(e => e.id.toLowerCase() === String(id).trim().toLowerCase());
+
+  function addDays(iso, n) {
+    const d = new Date(iso + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function daysBetween(a, b) {
+    return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000);
+  }
+  function nextMonth(ym) {
+    const [y, m] = ym.split('-').map(Number);
+    return m === 12 ? (y + 1) + '-01' : y + '-' + String(m + 1).padStart(2, '0');
+  }
+  const monthLabel = ym => {
+    const [y, m] = ym.split('-').map(Number);
+    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + y;
+  };
+
+  // deterministic "random", so sample numbers stay the same on every reload
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { let a = seed; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const between = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+
+  /* ------------------------------------------------------------------
+     4. SALARY RULES
+     ------------------------------------------------------------------ */
+  const fixedParts = e => e.basis === 'daily'
+    ? { basic: e.dailyRate * CONFIG.workingDays }
+    : { basic: e.basic, hra: e.hra, medical: e.medical, conveyance: e.conveyance };
+
+  const festivalAnnual = e => !e.festival ? 0
+    : e.type === 'Permanent' ? rupee(e.basic * CONFIG.festival.permanentMonthsOfBasic)
+    : CONFIG.festival.otherFlat;
+
+  const pfWage = e => (e.pf && e.basis === 'monthly') ? Math.min(e.basic, CONFIG.pf.wageCap) : 0;
+  const pfAmount = e => rupee(pfWage(e) * CONFIG.pf.rate);
+  const gratuityMonthly = e => (e.type === 'Permanent') ? rupee(e.basic * CONFIG.gratuityRate) : 0;
+
+  function bandOf(monthlyFixedGross) {
+    if (monthlyFixedGross <= 15000) return '₹10,000 to ₹15,000';
+    if (monthlyFixedGross <= 20000) return '₹15,001 to ₹20,000';
+    if (monthlyFixedGross <= 30000) return '₹20,001 to ₹30,000';
+    return '₹30,001 to ₹40,000';
+  }
+
+  /* CTC = what the company spends on you each month for a full month's work,
+     with no overtime or commission. Overtime, commission and incentive are
+     extra and shown separately. */
+  function ctcBreakdown(e) {
+    const items = [];
+    const fp = fixedParts(e);
+    Object.keys(fp).forEach(k => { if (fp[k] > 0) items.push({ key: k, label: k === 'basic' && e.basis === 'daily' ? 'Daily wages (26 days)' : (k === 'hra' ? hraLabel(fp.hra, fp.basic) : k === 'medical' ? medLabel(fp.medical) : COMPONENTS[k].label), monthly: rupee(fp[k]), group: 'pay' }); });
+    const bonus = rupee(festivalAnnual(e) / 12);
+    if (bonus > 0) items.push({ key: 'bonusShare', label: COMPONENTS.bonusShare.label, monthly: bonus, group: 'bonus' });
+    const pfE = pfAmount(e);
+    if (pfE > 0) items.push({ key: 'pfEmployer', label: COMPONENTS.pfEmployer.label, monthly: pfE, group: 'employer' });
+    const g = gratuityMonthly(e);
+    if (g > 0) items.push({ key: 'gratuity', label: COMPONENTS.gratuity.label, monthly: g, group: 'employer' });
+    const sum = grp => items.filter(i => i.group === grp).reduce((s, i) => s + i.monthly, 0);
+    const out = { items, fixedGross: sum('pay'), bonus: sum('bonus'), employer: sum('employer') };
+    out.monthly = out.fixedGross + out.bonus + out.employer;
+    out.annual = out.monthly * 12;
+    return out;
+  }
+
+  /* One person, one month. input = { daysWorked, lopDays, otHours, sales } */
+  function computePay(e, month, input) {
+    const inp = Object.assign({ daysWorked: CONFIG.workingDays, lopDays: 0, otHours: 0, sales: 0 }, input || {});
+    const earnings = [], deductions = [];
+    const add = (key, amount, note, label) => { if (amount > 0) earnings.push({ key, label: label || COMPONENTS[key].label, amount: rupee(amount), note: note || '', explain: COMPONENTS[key].explain }); };
+
+    if (e.basis === 'daily') {
+      earnings.push({ key: 'basic', label: 'Daily wages', amount: rupee(e.dailyRate * inp.daysWorked), note: inp.daysWorked + ' days × ' + inr(e.dailyRate), explain: 'Your daily rate multiplied by the days you worked.' });
+    } else {
+      ['basic', 'hra', 'medical', 'conveyance'].forEach(k => add(k, e[k], k === 'hra' ? inr(e.basic) + ' × ' + Math.round(e.hra / e.basic * 100) + '%' : k === 'medical' ? 'Fixed amount each month' : '', k === 'hra' ? hraLabel(e.hra, e.basic) : k === 'medical' ? medLabel(e.medical) : ''));
+    }
+    if (e.otEligible && inp.otHours > 0) add('ot', inp.otHours * e.otRate, inp.otHours + ' hours × ' + inr(e.otRate));
+    if (e.commissionPct > 0 && inp.sales > 0) add('commission', inp.sales * e.commissionPct / 100, e.commissionPct + '% of ' + inr(inp.sales) + ' sales');
+    if (e.incentive > 0 && inp.sales >= e.salesTarget) add('incentive', e.incentive, 'Target of ' + inr(e.salesTarget) + ' met');
+    if (month === CONFIG.festival.month) add('bonus', festivalAnnual(e), 'Yearly festival bonus');
+
+    const fixedMonthly = e.basis === 'monthly' ? (e.basic + e.hra + e.medical + e.conveyance) : 0;
+    const pfE = pfAmount(e);
+    const ded = (key, amount, note) => { if (amount > 0) deductions.push({ key, label: DEDUCTIONS[key].label, amount: rupee(amount), note: note || '', explain: DEDUCTIONS[key].explain }); };
+    ded('pf', pfE, '12% of ' + inr(pfWage(e)) + '; the company adds ' + inr(pfE));
+    if (e.basis === 'monthly' && inp.lopDays > 0) ded('absent', fixedMonthly / CONFIG.workingDays * inp.lopDays, inp.lopDays + ' day(s) × ' + inr(fixedMonthly / CONFIG.workingDays));
+    if (e.advance && e.advance.months.includes(month)) ded('advance', e.advance.amount, 'Monthly instalment');
+
+    const gross = earnings.reduce((s, x) => s + x.amount, 0);
+    const totalDeductions = deductions.reduce((s, x) => s + x.amount, 0);
+    return {
+      empId: e.id, month, input: inp, earnings, deductions,
+      gross, totalDeductions, net: gross - totalDeductions,
+      employer: { pf: pfE, gratuity: gratuityMonthly(e) },
+      payslipNo: 'PS-' + month.replace('-', '') + '-' + e.id.slice(-3)
+    };
+  }
+
+  /* ------------------------------------------------------------------
+     5. THREE MONTHS OF PAYROLL HISTORY (Sep, Oct, Nov 2026)
+     Pay is due on the 5th of the next month. About 28% of payments are
+     late by 1 to 6 days, which matches what employees reported: 6 of 10
+     said pay was "occasionally delayed".
+     ------------------------------------------------------------------ */
+  const LATE_CHANCE = 0.28;
+
+  function buildHistory() {
+    const batches = [];
+    CONFIG.paidMonths.forEach(month => {
+      const due = nextMonth(month) + '-' + String(CONFIG.payDay).padStart(2, '0');
+      const batch = {
+        month, status: 'paid',
+        calculatedOn: nextMonth(month) + '-01', approvedOn: nextMonth(month) + '-03', dueDate: due,
+        records: []
+      };
+      EMPLOYEES.forEach(e => {
+        const r = rng(hash(e.id + month));
+        const input = {
+          daysWorked: e.basis === 'daily' ? between(r, 21, 26) : CONFIG.workingDays,
+          lopDays: (e.basis === 'monthly' && r() < 0.2) ? between(r, 1, 2) : 0,
+          otHours: e.otEligible ? between(r, 4, 24) : 0,
+          sales: e.commissionPct > 0 ? rupee(e.salesAvg * (0.8 + r() * 0.4)) : 0
+        };
+        const pay = computePay(e, month, input);
+        let delay = r() < LATE_CHANCE ? between(r, 1, 6) : 0;
+        const maxDelay = daysBetween(due, CONFIG.today);   // cannot be paid after today
+        if (delay > maxDelay) delay = Math.max(0, Math.min(delay, maxDelay));
+        pay.dueDate = due;
+        pay.paidOn = addDays(due, delay);
+        pay.delayDays = delay;
+        pay.onTime = delay === 0;
+        pay.status = 'paid';
+        batch.records.push(pay);
+      });
+      batches.push(batch);
+    });
+    // current month: waiting for HR to enter days, overtime and sales
+    batches.push({
+      month: CONFIG.currentMonth, status: 'not-run',
+      dueDate: nextMonth(CONFIG.currentMonth) + '-' + String(CONFIG.payDay).padStart(2, '0'),
+      records: []
+    });
+    return batches;
+  }
+
+  const PAYROLL = buildHistory();
+  const batchOf = month => PAYROLL.find(b => b.month === month);
+  const recordsOf = empId => PAYROLL.flatMap(b => b.records.filter(r => r.empId === empId));
+
+  /* ------------------------------------------------------------------
+     6. NUMBERS FOR THE SCREENS
+     ------------------------------------------------------------------ */
+  function stats(month) {
+    const b = batchOf(month);
+    const recs = b ? b.records : [];
+    const n = recs.length;
+    const sum = f => recs.reduce((s, r) => s + f(r), 0);
+    const byDept = {};
+    recs.forEach(r => { const d = byId(r.empId).dept; byDept[d] = (byDept[d] || 0) + r.gross + r.employer.pf + r.employer.gratuity; });
+    const late = recs.filter(r => !r.onTime);
+    return {
+      month, headcount: n,
+      totalGross: sum(r => r.gross), totalNet: sum(r => r.net),
+      employerCost: sum(r => r.employer.pf + r.employer.gratuity),
+      overtimeCost: sum(r => (r.earnings.find(x => x.key === 'ot') || { amount: 0 }).amount),
+      onTimePct: n ? Math.round(100 * (n - late.length) / n) : null,
+      lateCount: late.length,
+      avgDelay: late.length ? +(late.reduce((s, r) => s + r.delayDays, 0) / late.length).toFixed(1) : 0,
+      payslipPct: n ? 100 : null,
+      byDept
+    };
+  }
+
+  /* typical extra pay (overtime, commission, incentive) over the paid months */
+  function extraPayAverage(empId) {
+    const recs = recordsOf(empId);
+    if (!recs.length) return 0;
+    const total = recs.reduce((s, r) => s + r.earnings.filter(x => ['ot', 'commission', 'incentive'].includes(x.key)).reduce((a, x) => a + x.amount, 0), 0);
+    return rupee(total / recs.length);
+  }
+
+  /* ------------------------------------------------------------------
+     7. DEMO LOGIN (prototype only; real login needs a server)
+     ------------------------------------------------------------------ */
+  function login(role, user, password) {
+    if (role === 'hr') {
+      return (user.trim().toLowerCase() === CONFIG.demo.hrUser && password === CONFIG.demo.hrPassword)
+        ? { ok: true, role: 'hr', name: 'HR Manager' }
+        : { ok: false, message: 'User name or password is not correct.' };
+    }
+    const e = byId(user);
+    if (!e || e.active === false) return { ok: false, message: 'No employee found with this ID. Use an ID like CTS-001.' };
+    if (e.password !== password) return { ok: false, message: 'Password is not correct.' };
+    return { ok: true, role: 'employee', empId: e.id, name: e.name };
+  }
+
+  /* ------------------------------------------------------------------
+     8. EXPORT
+     ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------
+     7b. ADD / REMOVE EMPLOYEES (saved in the browser)
+     Past payroll stays on record. A removed employee is only marked as left.
+     ------------------------------------------------------------------ */
+  function saveStaff() {
+    try {
+      const removed = {}; EMPLOYEES.forEach(e => { if (e.active === false) removed[e.id] = e.exit; });
+      localStorage.setItem('cts-staff', JSON.stringify({ added: EMPLOYEES.filter(e => e.custom).map(e => e.raw), removed }));
+    } catch (err) {}
+  }
+  function addEmployee(o) {
+    const id = 'CTS-' + String(Math.max.apply(null, EMPLOYEES.map(e => +e.id.slice(4))) + 1).padStart(3, '0');
+    const raw = Object.assign({}, o, { id });
+    const e = E(raw); e.custom = true; e.raw = raw; EMPLOYEES.push(e); saveStaff(); return e;
+  }
+  function removeEmployee(id) { const e = byId(id); e.active = false; e.exit = CONFIG.today; saveStaff(); }
+  function restoreEmployee(id) { const e = byId(id); delete e.active; delete e.exit; saveStaff(); }
+  try {
+    const s = JSON.parse(localStorage.getItem('cts-staff'));
+    if (s) {
+      (s.added || []).forEach(o => { const e = E(o); e.custom = true; e.raw = o; EMPLOYEES.push(e); });
+      Object.keys(s.removed || {}).forEach(id => { const e = byId(id); if (e) { e.active = false; e.exit = s.removed[id]; } });
+    }
+  } catch (err) {}
+
+  const CTS = {
+    CONFIG, COMPONENTS, DEDUCTIONS, EMPLOYEES, PAYROLL,
+    byId, batchOf, recordsOf, computePay, ctcBreakdown, stats, extraPayAverage, login,
+    addEmployee, removeEmployee, restoreEmployee, festivalAnnual, bandOf, inr, monthLabel, nextMonth, addDays, daysBetween
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = CTS;
+  root.CTS = CTS;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* =====================================================================
+   PART 2: screens (login, employee, HR)
+   ===================================================================== */
+(function () {
+  'use strict';
+  const C = window.CTS, CF = C.CONFIG, inr = C.inr;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fd = iso => { const [y, m, d] = iso.split('-').map(Number); return d + ' ' + MON[m - 1] + ' ' + y; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const live = () => C.EMPLOYEES.filter(e => e.active !== false);
+  const DEC = () => C.batchOf(CF.currentMonth);
+  const paid = () => C.PAYROLL.filter(b => b.status === 'paid').map(b => b.month);
+  const S = { msg: '', add: null, addErr: '', confirm: null, showRemoved: false, user: null, role: 'employee', err: '', tab: 'overview', month: '2026-11', q: '', dept: 'All', view: null, inputs: {}, payDate: '', rdept: 'All' };
+  try { S.user = JSON.parse(sessionStorage.getItem('cts-user')); } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem('cts-dec-run')); if (s && !(s.records || []).some(r => r.earnings.some(x => x.key === 'fixedPay'))) Object.assign(DEC(), s); } catch (e) {}
+  const saveRun = () => { try { const b = DEC(); localStorage.setItem('cts-dec-run', JSON.stringify({ status: b.status, calculatedOn: b.calculatedOn, approvedOn: b.approvedOn, records: b.records })); } catch (e) {} };
+
+  /* ---------- the growth-ring chart ---------- */
+  const PAL = { pay: ['#1F4D42', '#2F6B5C', '#4B8B78', '#7FB09F', '#A9CBBD'], bonus: ['#D4A12A'], employer: ['#A8643A', '#C98A5D'] };
+  function colored(items) { const n = { pay: 0, bonus: 0, employer: 0 }; return items.map(i => Object.assign({}, i, { color: PAL[i.group][n[i.group]++ % PAL[i.group].length] })); }
+  function rings(items, total, bg) {
+    let r = 16, s = '<svg viewBox="0 0 240 240" role="img" aria-label="Rings showing each part of monthly CTC">';
+    s += '<circle cx="120" cy="120" r="116" fill="none" stroke="' + (bg || 'var(--line)') + '" stroke-width="1"/>';
+    items.forEach((it, i) => {
+      const w = Math.min(44, Math.max(4, it.monthly / total * 96));
+      s += '<circle class="ring" pathLength="1" cx="120" cy="120" r="' + (r + w / 2).toFixed(1) + '" fill="none" stroke="' + it.color + '" stroke-width="' + (w - 1.5).toFixed(1) + '" transform="rotate(-90 120 120)" style="animation-delay:' + i * 90 + 'ms"/>';
+      r += w;
+    });
+    return s + '<circle cx="120" cy="120" r="12" fill="#D4A12A"/></svg>';
+  }
+  const logoSvg = () => rings(colored([{ monthly: 3, group: 'pay' }, { monthly: 2, group: 'pay' }, { monthly: 1, group: 'bonus' }]), 6).replace('viewBox', 'width="34" height="34" viewBox');
+  const artSvg = () => rings(colored([{ monthly: 5, group: 'pay' }, { monthly: 2, group: 'pay' }, { monthly: 3, group: 'pay' }, { monthly: 1.5, group: 'bonus' }, { monthly: 2, group: 'pay' }, { monthly: 2.5, group: 'employer' }, { monthly: 1, group: 'employer' }]), 17, '#2F4F46');
+
+  /* ---------- payslip ---------- */
+  function slip(e, r) {
+    const rows = (a, neg) => a.map(x => '<tr><td>' + esc(x.label) + (x.note ? '<span class="n">' + esc(x.note) + '</span>' : '') + '</td><td class="r num">' + (neg ? '− ' : '') + inr(x.amount) + '</td></tr>').join('');
+    return '<article class="slip"><h3>' + esc(CF.company) + '</h3><div class="mut">Payslip for ' + C.monthLabel(r.month) + ' · ' + r.payslipNo + '</div>' +
+      '<div class="meta"><span>Name <b>' + esc(e.name) + '</b></span><span>Employee ID <b>' + e.id + '</b></span><span>Department <b>' + esc(e.dept) + '</b></span><span>Type <b>' + e.type + '</b></span></div>' +
+      '<table class="tbl"><tr><th colspan="2">Earnings</th></tr>' + rows(r.earnings) + '<tr><td><b>Total earnings</b></td><td class="r num"><b>' + inr(r.gross) + '</b></td></tr>' +
+      '<tr><th colspan="2">Deductions</th></tr>' + (r.deductions.length ? rows(r.deductions, true) : '<tr><td class="mut">No deductions this month</td><td></td></tr>') + '</table>' +
+      '<div class="net"><span>Net pay (in your bank)</span><b class="num">' + inr(r.net) + '</b></div>' +
+      (r.employer.pf ? '<p class="mut">The company also paid ' + inr(r.employer.pf) + ' into your PF account this month.</p>' : '') +
+      '<p class="mut">Sample payslip generated by the Chopra Timber payroll prototype.</p></article>';
+  }
+
+  /* ---------- login ---------- */
+  function loginView() {
+    const hr = S.role === 'hr';
+    return '<main class="login"><section class="login-art">' + artSvg() + '<h1>Chopra Timber Store</h1><p>Your pay, laid out ring by ring.</p></section>' +
+      '<form class="login-form" data-form="login"><h2>Sign in</h2>' +
+      '<div class="seg" role="radiogroup" aria-label="Sign in as"><label><input type="radio" name="role" value="employee"' + (hr ? '' : ' checked') + '><span>Employee</span></label><label><input type="radio" name="role" value="hr"' + (hr ? ' checked' : '') + '><span>HR</span></label></div>' +
+      '<label class="fld">' + (hr ? 'User name' : 'Employee ID') + '<input name="user" required autocomplete="username"' + (hr ? '' : ' list="ids"') + ' placeholder="' + (hr ? 'hr' : 'CTS-004') + '"></label>' +
+      (hr ? '<label class="fld">Password<input name="pw" type="password" required autocomplete="current-password"></label>' : '<datalist id="ids">' + live().map(e => '<option value="' + e.id + '">' + esc(e.name) + '</option>').join('') + '</datalist>') +
+      '<p class="err" role="alert">' + esc(S.err) + '</p><button class="btn">Sign in</button>' +
+      '<p class="demo">Try a demo login: <button type="button" data-act="demo" data-r="employee" data-u="CTS-004" data-p="emp123">Employee</button><button type="button" data-act="demo" data-r="hr" data-u="hr" data-p="hr123">HR</button></p>' +
+      '<p class="note">Employees sign in with their ID only. HR signs in with a password.</p><p class="note">' + esc(CF.dataNote) + '</p></form></main>';
+  }
+
+  const topBar = u => '<header class="top">' + logoSvg() + '<b>Chopra Timber Store</b><span class="sp"></span><span class="who">' + esc(u.name) + (u.role === 'hr' ? ' · HR' : ' · ' + u.empId) + '</span><button class="btn alt" data-act="out">Sign out</button></header>';
+  const monthSel = (l) => '<label class="fld">Month<select data-act="month">' + (l || paid()).map(m => '<option value="' + m + '"' + (m === S.month ? ' selected' : '') + '>' + C.monthLabel(m) + '</option>').join('') + '</select></label>';
+
+  /* ---------- employee ---------- */
+  const empMonths = e => paid().filter(m => C.batchOf(m).records.some(x => x.empId === e.id));
+  function newJoiner(e) {
+    return '<div class="row hello"><div class="sp"><h1>Welcome, ' + esc(e.name.split(' ')[0]) + '</h1><span class="mut">' + esc(e.role) + ' · ' + esc(e.dept) + ' · ' + e.type + '</span></div></div><section class="card"><h2>Your first payslip is on the way</h2><p>You joined on ' + fd(e.join) + '. Your payslip will appear here once HR runs payroll for ' + C.monthLabel(CF.currentMonth) + ' (payment due ' + fd(DEC().dueDate) + ').</p><p>Meanwhile, see what your pay is made of in the CTC calculator.</p><button class="btn" data-act="tab" data-t="calc">Open CTC calculator</button></section>';
+  }
+  function payTab() {
+    const e = C.byId(S.user.empId), ms = empMonths(e); if (!ms.length) return newJoiner(e); if (!ms.includes(S.month)) S.month = ms[ms.length - 1]; const b = C.batchOf(S.month), r = b.records.find(x => x.empId === e.id), c = C.ctcBreakdown(e), items = colored(c.items), ex = C.extraPayAverage(e.id);
+    const late = r.delayDays > 0;
+    const msg = late ? 'Paid on ' + fd(r.paidOn) + ', ' + r.delayDays + ' day' + (r.delayDays > 1 ? 's' : '') + ' after the ' + fd(r.dueDate) + ' due date.' : 'Paid on time, on ' + fd(r.paidOn) + '.';
+    return '<div class="row hello"><div class="sp"><h1>Hello, ' + esc(e.name.split(' ')[0]) + '</h1><span class="mut">' + esc(e.role) + ' · ' + esc(e.dept) + ' · ' + e.type + '</span></div>' + monthSel(ms) + '</div>' +
+      '<section class="card"><h2>Where is my salary?</h2><ol class="tl"><li><b>Calculated</b>' + fd(b.calculatedOn) + '</li><li><b>Approved</b>' + fd(b.approvedOn) + '</li><li class="' + (late ? 'late' : 'ok') + '"><b>Paid</b>' + fd(r.paidOn) + '</li></ol><p style="margin:0"><span class="chip ' + (late ? 'late' : 'ok') + '">' + (late ? 'Late' : 'On time') + '</span> ' + msg + '</p></section>' + payCard(e) +
+      '<div class="cols"><section class="card"><h2>Your CTC</h2><div class="ctc">' + rings(items, c.monthly) + '<div><div class="big num">' + inr(c.monthly) + '</div><div class="mut">a month · ' + inr(c.annual) + ' a year</div>' +
+      '<p class="mut" style="margin:.6rem 0 0">CTC is everything the company spends on you. Take-home is lower because your PF share is deducted. Each ring is one part; the centre is where your pay starts.</p></div></div>' +
+      '<ul class="lg">' + items.map(i => '<li><i style="background:' + i.color + '"></i><details><summary><span>' + esc(i.label) + '</span><b class="num">' + inr(i.monthly) + '</b></summary><p>' + esc(C.COMPONENTS[i.key].explain) + '</p></details></li>').join('') + '</ul>' +
+      (c.employer ? '' : '<p class="mut">No employer PF or gratuity is recorded for your employment type. Ask HR if this is correct.</p>') + (ex ? '<p class="mut">On top of this you earned about ' + inr(ex) + ' a month in overtime, commission or incentives over the last 3 months.</p>' : '') + '</section>' +
+      '<section><div class="row" style="margin-bottom:.6rem"><h2 class="sp" style="font-size:1.25rem">Payslip · ' + C.monthLabel(S.month) + '</h2><button class="btn" data-act="print">Download payslip</button></div>' + slip(e, r) + '</section></div>' + yearCard(e);
+  }
+
+  const bars = (data, fmt) => { const m = Math.max.apply(null, data.map(d => d.v)) || 1; return '<div class="vb">' + data.map(d => '<div><b class="num">' + fmt(d.v) + '</b><i class="' + (d.hl ? 'hl' : '') + '" style="height:' + Math.max(4, Math.round(d.v / m * 110)) + 'px"></i><span>' + d.l + '</span></div>').join('') + '</div>'; };
+  function payCard(e) {
+    const dec = DEC(), data = empMonths(e).map(m => { const r = C.batchOf(m).records.find(x => x.empId === e.id); return { l: C.monthLabel(m).slice(0, 3) + (r.earnings.some(x => x.key === 'bonus') ? ' ★' : ''), v: r.net, hl: m === S.month }; });
+    const next = dec.status === 'paid' ? '<span class="mut">December salary paid</span><b class="big num">' + fd(dec.records[0].paidOn) + '</b>' : '<span class="mut">Next payday</span><b class="big num">' + fd(dec.dueDate) + '</b><span class="chip ok">in ' + C.daysBetween(CF.today, dec.dueDate) + ' days</span>';
+    return '<section class="card"><div class="row"><div class="sp"><h2>Your last payments</h2>' + bars(data, inr) + '<p class="mut" style="margin:.5rem 0 0">★ month includes your festival bonus.</p></div><div class="payday">' + next + '</div></div></section>';
+  }
+  function checks(month) {
+    const s = C.stats(month), dec = DEC(), L = [];
+    const yrs = e => C.daysBetween(e.join, CF.today) / 365.25;
+    const gr = live().filter(e => yrs(e) >= 5), nopf = live().filter(e => !e.pf).length;
+    const inc = live().map(e => { const y = +CF.today.slice(0, 4); let d = y + e.join.slice(4); if (d < CF.today) d = (y + 1) + e.join.slice(4); return { e, d, n: +d.slice(0, 4) - +e.join.slice(0, 4) }; }).filter(x => x.n >= 1 && C.daysBetween(CF.today, x.d) <= 60).sort((p, q) => p.d < q.d ? -1 : 1);
+    L.push([s.lateCount ? 'warn' : 'ok', s.lateCount + ' of ' + s.headcount + ' payments were late in ' + C.monthLabel(month) + (s.lateCount ? ' (average ' + s.avgDelay + ' days). Check the late payments list.' : '.')]);
+    L.push([dec.status === 'paid' ? 'ok' : 'info', C.monthLabel(CF.currentMonth) + ' payroll: ' + (dec.status === 'not-run' ? 'not run yet. Payment is due ' + fd(dec.dueDate) + '.' : dec.status + '.')]);
+    L.push(['warn', nopf + ' employees have no PF recorded (all daily-wage). Confirm with the company whether PF applies to them.']);
+    L.push(['info', gr.length + ' employees have 5 or more years of service and qualify for gratuity: ' + gr.map(e => e.name.split(' ')[0]).join(', ') + '.']);
+    L.push(['info', inc.length ? 'Service anniversaries in the next 60 days (increment review): ' + inc.map(x => x.e.name.split(' ')[0] + ' (' + fd(x.d).slice(0, -5) + ')').join(', ') + '.' : 'No increment reviews due in the next 60 days.']);
+    return '<section class="card"><h2>Things to check</h2><ul class="checks">' + L.map(x => '<li class="' + x[0] + '">' + esc(x[1]) + '</li>').join('') + '</ul></section>';
+  }
+  function extras(month) {
+    const ms = paid(), lab = m => C.monthLabel(m).slice(0, 3);
+    const net = ms.map(m => ({ l: lab(m), v: C.stats(m).totalNet, hl: m === month })), ot = ms.map(m => ({ l: lab(m), v: C.stats(m).onTimePct, hl: m === month }));
+    const tc = colored(['Permanent', 'Temporary', 'Contractual'].map(t => ({ label: t, monthly: live().filter(e => e.type === t).length, group: 'pay' })));
+    const daily = live().filter(e => e.basis === 'daily').length;
+    let fx = 0, ex = 0; C.batchOf(month).records.forEach(r => r.earnings.forEach(x => { if (['ot', 'commission', 'incentive', 'bonus'].includes(x.key)) ex += x.amount; else fx += x.amount; }));
+    const fp = Math.round(fx / (fx + ex) * 100);
+    return '<div class="cols"><section class="card"><h2>Net pay by month</h2>' + bars(net, inr) + '</section><section class="card"><h2>Paid on time by month</h2>' + bars(ot, v => v + '%') + '</section></div>' +
+      '<div class="cols"><section class="card"><h2>Who we pay</h2><div class="ctc">' + rings(tc, live().length) + '<div><div class="big num">' + live().length + '</div><div class="mut">employees · ' + (live().length - daily) + ' monthly, ' + daily + ' daily-wage</div><ul class="lg">' + tc.map(i => '<li><i style="background:' + i.color + '"></i><span class="sp">' + i.label + '</span><b class="num">' + i.monthly + '</b></li>').join('') + '</ul></div></div></section>' +
+      '<section class="card"><h2>Pay mix in ' + C.monthLabel(month) + '</h2><div class="mixbar"><i style="width:' + fp + '%"></i><i class="x" style="width:' + (100 - fp) + '%"></i></div><p style="margin:.6rem 0 0"><b class="num">' + fp + '%</b> regular salary (' + inr(fx) + ') · <b class="num">' + (100 - fp) + '%</b> overtime, commission, incentive and bonus (' + inr(ex) + ')</p><p class="mut">The larger the variable share, the more pay changes from month to month, so clear calculation notes matter more.</p></section></div>' + checks(month);
+  }
+
+
+  /* ---------- tabs, yearly view, CTC calculator, about ---------- */
+  const tabsNav = (list, t) => '<nav class="tabs" role="tablist">' + list.map(x => '<button role="tab" data-act="tab" data-t="' + x[0] + '" aria-selected="' + (t === x[0]) + '">' + x[1] + '</button>').join('') + '</nav>';
+  function empView() {
+    const T = [['pay', 'My pay'], ['calc', 'CTC calculator'], ['about', 'How it works']];
+    const t = T.some(x => x[0] === S.tab) ? S.tab : 'pay';
+    return topBar(S.user) + tabsNav(T, t) + '<main class="page">' + (t === 'calc' ? calcTab() : t === 'about' ? aboutTab() : payTab()) + '</main>';
+  }
+  function yearCard(e) {
+    const rs = empMonths(e).map(m => ({ m, r: C.batchOf(m).records.find(x => x.empId === e.id) })), sum = k => rs.reduce((s, x) => s + x.r[k], 0), c = C.ctcBreakdown(e);
+    return '<section class="card tw"><h2>Your year so far</h2><table class="tbl"><tr><th>Month</th><th class="r">Gross pay</th><th class="r">Deductions</th><th class="r">Net pay</th><th>Paid on</th></tr>' +
+      rs.map(x => '<tr><td>' + C.monthLabel(x.m) + '</td><td class="r num">' + inr(x.r.gross) + '</td><td class="r num">' + inr(x.r.totalDeductions) + '</td><td class="r num">' + inr(x.r.net) + '</td><td>' + fd(x.r.paidOn) + '</td></tr>').join('') +
+      '<tr><td><b>Total so far</b></td><td class="r num"><b>' + inr(sum('gross')) + '</b></td><td class="r num"><b>' + inr(sum('totalDeductions')) + '</b></td><td class="r num"><b>' + inr(sum('net')) + '</b></td><td></td></tr></table>' +
+      '<p class="mut">Your yearly fixed CTC is ' + inr(c.annual) + ' (' + inr(c.monthly) + ' a month). Overtime, commission and incentives are extra and vary by month.</p></section>';
+  }
+  const calcDefaults = e => ({ type: e.type, basis: e.basis, basic: e.basic, hra: e.hra, medical: e.medical, conveyance: e.conveyance, dailyRate: e.dailyRate, otHours: e.otEligible ? 12 : 0, sales: e.salesAvg, commissionPct: e.commissionPct, target: e.salesTarget, incentive: e.incentive, bonus: C.festivalAnnual(e), pf: e.pf });
+  function ctcFrom(c) {
+    const n = v => +v || 0, daily = c.basis === 'daily', perm = c.type === 'Permanent', rows = [];
+    const add = (group, label, monthly, yearly, note) => { if (monthly > 0 || yearly > 0) rows.push({ group, label, monthly, yearly, note }); };
+    if (daily) add('Salary (same every month)', 'Daily wages', n(c.dailyRate) * CF.workingDays, n(c.dailyRate) * CF.workingDays * 12, n(c.dailyRate) + ' × ' + CF.workingDays + ' days');
+    else {
+      const bs = n(c.basic), pct = bs ? Math.round(n(c.hra) / bs * 100) : 0;
+      [['Basic salary', 'basic'], ['House rent allowance (' + pct + '% of basic)', 'hra'], ['Medical allowance (fixed ' + inr(n(c.medical)) + ' a month)', 'medical'], ['Travel allowance', 'conveyance']].forEach(x => add('Salary (same every month)', x[0], n(c[x[1]]), n(c[x[1]]) * 12, x[1] === 'hra' ? inr(bs) + ' × ' + pct + '%' : x[1] === 'medical' ? 'Fixed amount each month' : 'As entered'));
+    }
+    const hourly = (daily ? n(c.dailyRate) / CF.hoursPerDay : n(c.basic) / CF.workingDays / CF.hoursPerDay), otRate = Math.round(hourly * CF.otMultiplier), sales = n(c.sales);
+    const ot = Math.round(n(c.otHours) * otRate), com = Math.round(sales * n(c.commissionPct) / 100), inc = (n(c.incentive) > 0 && sales >= n(c.target)) ? n(c.incentive) : 0;
+    add('Variable pay (changes every month)', 'Overtime', ot, ot * 12, n(c.otHours) + ' hours × ' + inr(otRate) + ' (double rate)');
+    add('Variable pay (changes every month)', 'Sales commission', com, com * 12, n(c.commissionPct) + '% of ' + inr(sales));
+    add('Variable pay (changes every month)', 'Performance incentive', inc, inc * 12, inc ? 'Target of ' + inr(n(c.target)) + ' met' : '');
+    add('Yearly bonus', 'Festival bonus (monthly share)', Math.round(n(c.bonus) / 12), n(c.bonus), 'Yearly bonus ÷ 12');
+    const pf = (!daily && c.pf) ? Math.round(Math.min(n(c.basic), CF.pf.wageCap) * CF.pf.rate) : 0, gr = (perm && !daily) ? Math.round(n(c.basic) * CF.gratuityRate) : 0;
+    add('Paid by the employer on top', 'Employer PF contribution', pf, pf * 12, '12% of basic, on wages up to ' + inr(CF.pf.wageCap));
+    add('Paid by the employer on top', 'Gratuity set aside', gr, gr * 12, '4.81% of basic (permanent staff)');
+    const sum = (g, k) => rows.filter(r => !g || r.group.indexOf(g) === 0).reduce((s, r) => s + r[k], 0);
+    const T = { fixM: sum('Salary (same every month)', 'monthly'), varM: sum('Variable', 'monthly'), monthly: sum(0, 'monthly'), yearly: sum(0, 'yearly'), pf };
+    T.fixedCtcM = T.monthly - T.varM; T.fixedCtcY = T.yearly - sum('Variable', 'yearly'); T.takeHome = T.fixM + T.varM - pf;
+    return { rows, T };
+  }
+  function ctcOut() {
+    const { rows, T } = ctcFrom(S.calc), g = {}; rows.forEach(r => (g[r.group] = g[r.group] || []).push(r));
+    const items = colored(rows.map(r => ({ label: r.label, monthly: r.monthly, group: r.group.indexOf('Yearly') === 0 ? 'bonus' : r.group.indexOf('Paid') === 0 ? 'employer' : 'pay' })));
+    return '<div class="ctc">' + (rows.length ? rings(items, T.monthly || 1) : '<p class="mut">Enter your pay details to see the rings.</p>') + '<div><div class="mut">Monthly CTC (with variable pay)</div><div class="big num">' + inr(T.monthly) + '</div><div class="mut">Yearly CTC <b class="num">' + inr(T.yearly) + '</b></div>' +
+      '<p class="mut" style="margin:.6rem 0 0">Fixed CTC without variable pay: <b class="num">' + inr(T.fixedCtcM) + '</b> a month · <b class="num">' + inr(T.fixedCtcY) + '</b> a year.<br>Estimated take-home (pay less your PF share): <b class="num">' + inr(T.takeHome) + '</b> a month.</p></div></div>' +
+      '<div class="tw"><table class="tbl"><tr><th>Component</th><th class="r">Monthly</th><th class="r">Yearly</th><th>How it is worked out</th></tr>' +
+      Object.keys(g).map(k => '<tr><th colspan="4">' + k + '</th></tr>' + g[k].map(r => '<tr><td>' + r.label + '</td><td class="r num">' + inr(r.monthly) + '</td><td class="r num">' + inr(r.yearly) + '</td><td class="mut">' + esc(r.note) + '</td></tr>').join('')).join('') +
+      '<tr><td><b>Total CTC</b></td><td class="r num"><b>' + inr(T.monthly) + '</b></td><td class="r num"><b>' + inr(T.yearly) + '</b></td><td class="mut">Sum of all parts above</td></tr></table></div>';
+  }
+  function calcTab() {
+    if (!S.calc) S.calc = calcDefaults(C.byId(S.user.empId));
+    const c = S.calc, daily = c.basis === 'daily';
+    const num = (label, k, hint) => '<label class="fld">' + label + '<input type="number" min="0" data-c="' + k + '" value="' + c[k] + '">' + (hint ? '<small class="mut">' + hint + '</small>' : '') + '</label>';
+    const sel = (label, k, o) => '<label class="fld">' + label + '<select data-c="' + k + '">' + o.map(x => '<option' + (x === c[k] ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>';
+    return '<div class="row"><h2 class="sp" style="font-size:1.4rem">CTC calculator</h2><button class="btn alt" data-act="calcreset">Reset to my pay</button></div>' +
+      '<p class="mut" style="margin:0">Enter your own pay details (the boxes start with your pay record, and you can change any of them to try sample figures). The results update as you type.</p>' +
+      '<section class="card"><h2>Your pay details</h2><div class="form">' + sel('Employment type', 'type', ['Permanent', 'Temporary', 'Contractual']) + sel('Pay basis', 'basis', ['monthly', 'daily']) +
+      (daily ? num('Daily rate (₹)', 'dailyRate') : num('Basic salary (₹ a month)', 'basic') + num('House rent allowance (₹)', 'hra', 'Usually 40% of basic') + num('Medical allowance (₹)', 'medical', 'A fixed amount each month') + num('Travel allowance (₹)', 'conveyance')) +
+      num('Overtime hours a month', 'otHours', 'Paid at double the hourly rate') + num('Sales a month (₹)', 'sales') + num('Commission (%)', 'commissionPct') + num('Sales target for incentive (₹)', 'target') + num('Incentive if target is met (₹)', 'incentive') + num('Festival bonus a year (₹)', 'bonus', '1 month of basic, or ₹1,500') +
+      (daily ? '' : '<label class="chk"><input type="checkbox" data-c="pf"' + (c.pf ? ' checked' : '') + '> Provident fund applies to me</label>') + '</div></section>' +
+      '<section class="card"><h2>Your CTC</h2><div id="ctcout">' + ctcOut() + '</div></section>';
+  }
+  function aboutTab() {
+    const li = a => '<ul style="margin:.3rem 0 0;padding-left:1.2rem">' + a.map(x => '<li>' + x + '</li>').join('') + '</ul>';
+    return '<h2 style="font-size:1.4rem">How it works</h2><div class="cols"><section class="card"><h2>What an employee sees</h2><b>Every month</b>' + li(['Pay timeline and whether it was on time', 'Payslip with earnings, deductions and net pay', 'Overtime, commission and incentive working']) + '<b style="display:block;margin-top:.6rem">Every year</b>' + li(['Year-to-date gross, deductions and net pay', 'Yearly CTC and the rings behind it', 'Festival bonus, PF and gratuity set aside']) + '</section>' +
+      '<section class="card"><h2>How it is calculated</h2>' + li(['Gross pay = basic + allowances + overtime + commission + incentive + bonus', 'House rent allowance = 40% of basic salary', 'Medical allowance = a fixed ₹1,250 a month', 'Overtime = hours × hourly rate × 2', 'Commission = sales × commission %', 'PF = 12% of basic, on wages up to ₹15,000 (employee and employer each)', 'Gratuity set aside = 4.81% of basic (permanent staff)', 'Monthly CTC = salary components + bonus ÷ 12 + employer PF + gratuity (+ variable pay)', 'Yearly CTC = monthly × 12 (bonus counted once)', 'Net pay = gross pay − deductions']) + '</section></div>';
+  }
+
+  /* ---------- HR ---------- */
+  function hrView() {
+    const T = [['overview', 'Overview'], ['staff', 'Employees'], ['run', 'Run payroll'], ['about', 'How it works']];
+    const t = T.some(x => x[0] === S.tab) ? S.tab : 'overview';
+    return topBar(S.user) + tabsNav(T, t) + '<main class="page">' + (t === 'overview' ? overview() : t === 'staff' ? staff() : t === 'run' ? run() : aboutTab()) + '</main>' + (S.view ? modal() : '') + (S.add ? addDlg() : '') + (S.confirm ? confirmDlg() : '');
+  }
+  function overview() {
+    const s = C.stats(S.month), recs = C.batchOf(S.month).records, lateRecs = recs.filter(r => !r.onTime).sort((a, b) => b.delayDays - a.delayDays);
+    const max = Math.max.apply(null, Object.values(s.byDept));
+    return '<div class="row"><h2 class="sp" style="font-size:1.4rem">Payroll overview</h2>' + monthSel() + '<button class="btn alt" data-act="csv">Export CSV</button></div>' +
+      '<div class="band"><div><b class="num">' + inr(s.totalNet) + '</b><span>Net pay</span></div><div><b class="num">' + s.headcount + '</b><span>Employees paid</span></div><div><b class="num">' + s.onTimePct + '%</b><span>Paid on time</span></div><div><b class="num">' + s.payslipPct + '%</b><span>Payslips issued</span></div></div>' +
+      '<div class="cols"><section class="card"><h2>Late payments</h2>' + (lateRecs.length ? '<div class="tw"><table class="tbl"><tr><th>Employee</th><th>Due</th><th>Paid</th><th class="r">Days late</th></tr>' + lateRecs.map(r => '<tr><td>' + esc(C.byId(r.empId).name) + '</td><td>' + fd(r.dueDate) + '</td><td>' + fd(r.paidOn) + '</td><td class="r"><span class="chip late">' + r.delayDays + '</span></td></tr>').join('') + '</table></div>' : '<p class="mut">Everyone was paid on time this month.</p>') + '</section>' +
+      '<section class="card"><h2>Cost by department</h2>' + Object.keys(s.byDept).map(d => '<div class="bar"><span>' + esc(d) + '</span><i style="width:' + Math.round(s.byDept[d] / max * 100) + '%"></i><b class="num">' + inr(s.byDept[d]) + '</b></div>').join('') + '<p class="mut">Pay plus employer PF and gratuity.</p></section></div>' + extras(S.month);
+  }
+  function staffRows() {
+    const q = S.q.toLowerCase(), last = C.batchOf('2026-11');
+    const list = C.EMPLOYEES.filter(e => (S.showRemoved || e.active !== false) && (S.dept === 'All' || e.dept === S.dept) && (e.name + e.id).toLowerCase().includes(q));
+    return list.map(e => {
+      const r = last.records.find(x => x.empId === e.id), gone = e.active === false;
+      const status = gone ? '<span class="chip late">Removed ' + fd(e.exit) + '</span>' : r ? '<span class="chip ' + (r.onTime ? 'ok' : 'late') + '">' + (r.onTime ? 'On time' : r.delayDays + ' d late') + '</span>' : '<span class="chip ok">New</span>';
+      const act = (r ? '<button class="link" data-act="view" data-id="' + e.id + '">Payslip</button> ' : '') + (gone ? '<button class="link" data-act="restore" data-id="' + e.id + '">Restore</button>' : '<button class="link" data-act="askremove" data-id="' + e.id + '">Remove</button>');
+      return '<tr' + (gone ? ' class="gone"' : '') + '><td>' + e.id + '</td><td>' + esc(e.name) + '</td><td>' + esc(e.dept) + '</td><td>' + e.type + '</td><td class="r num">' + inr(C.ctcBreakdown(e).monthly) + '</td><td class="r num">' + (r ? inr(r.net) : '<span class="mut">None yet</span>') + '</td><td>' + status + '</td><td>' + act + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="mut">No employee matches. Clear the search or choose All departments.</td></tr>';
+  }
+  const deptList = () => Array.from(new Set(C.EMPLOYEES.map(e => e.dept)));
+  function staff() {
+    const nGone = C.EMPLOYEES.filter(e => e.active === false).length;
+    return (S.msg ? '<p class="flash" role="status">' + esc(S.msg) + '</p>' : '') +
+      '<div class="row"><h2 class="sp" style="font-size:1.4rem">Employees <span class="mut" style="font-size:1rem">(' + live().length + ' working)</span></h2><label class="fld">Search<input id="q" value="' + esc(S.q) + '" placeholder="Name or ID"></label><label class="fld">Department<select data-act="dept">' + ['All'].concat(deptList()).map(d => '<option' + (d === S.dept ? ' selected' : '') + '>' + esc(d) + '</option>').join('') + '</select></label><button class="btn" data-act="addopen">Add employee</button></div>' +
+      (nGone ? '<label class="chk"><input type="checkbox" data-act="showgone"' + (S.showRemoved ? ' checked' : '') + '> Show removed employees (' + nGone + ')</label>' : '') +
+      '<section class="card tw"><table class="tbl"><tr><th>ID</th><th>Name</th><th>Department</th><th>Type</th><th class="r">Monthly CTC</th><th class="r">Last net pay</th><th>Last payment</th><th></th></tr><tbody id="tb">' + staffRows() + '</tbody></table></section>';
+  }
+  function addPrev() {
+    const a = S.add, n = v => +v || 0, daily = a.basis === 'daily', perm = a.type === 'Permanent';
+    const bonus = a.festival ? (perm ? Math.round(n(a.basic) * CF.festival.permanentMonthsOfBasic) : CF.festival.otherFlat) : 0;
+    const T = ctcFrom({ type: a.type, basis: a.basis, basic: n(a.basic), hra: n(a.hra), medical: n(a.medical), conveyance: n(a.conveyance), dailyRate: n(a.dailyRate), otHours: 0, sales: 0, commissionPct: 0, target: 0, incentive: 0, bonus, pf: !daily && a.pf }).T;
+    return 'Estimated fixed CTC: ' + inr(T.monthly) + ' a month · ' + inr(T.yearly) + ' a year (before overtime and sales-linked pay).';
+  }
+  function addDlg() {
+    const a = S.add, daily = a.basis === 'daily', perm = a.type === 'Permanent';
+    const txt = (l, k, t) => '<label class="fld">' + l + '<input type="' + (t || 'text') + '" data-n="' + k + '" value="' + esc(a[k]) + '"></label>';
+    const num = (l, k, h) => '<label class="fld">' + l + '<input type="number" min="0" data-n="' + k + '" value="' + a[k] + '">' + (h ? '<small class="mut">' + h + '</small>' : '') + '</label>';
+    const sel = (l, k, o) => '<label class="fld">' + l + '<select data-n="' + k + '">' + o.map(x => '<option' + (x === a[k] ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>';
+    const chk = (l, k) => '<label class="chk"><input type="checkbox" data-n="' + k + '"' + (a[k] ? ' checked' : '') + '> ' + l + '</label>';
+    const info = perm ? 'Permanent staff get a monthly salary with allowances, employer PF, gratuity (set aside automatically) and a festival bonus of one month’s basic.'
+      : a.type === 'Contractual' ? 'Contract workers are paid a daily wage for the days they work, as agreed in their contract. There are no allowances, and the festival bonus is a flat ₹1,500.'
+      : 'Temporary workers are paid a daily wage for the days they work. There are no allowances, and the festival bonus is a flat ₹1,500.';
+    return '<dialog class="modal wide" open aria-label="Add employee"><h2>Add employee</h2><div class="form">' +
+      sel('Employment type', 'type', ['Permanent', 'Temporary', 'Contractual']) + txt('Full name', 'name') + txt('Role', 'role') + sel('Department', 'dept', deptList()) + txt('Joining date', 'join', 'date') + '</div>' +
+      '<p class="mut">' + info + '</p><div class="form">' +
+      (perm ? num('Basic salary (₹ a month)', 'basic') + num('House rent allowance (₹)', 'hra', 'Usually 40% of basic') + num('Medical allowance (₹)', 'medical', 'A fixed amount each month') + num('Travel allowance (₹)', 'conveyance') + num('Commission (%)', 'commissionPct', 'Sales-linked pay, leave 0 if none') + num('Sales target (₹)', 'salesTarget') + num('Incentive if target is met (₹)', 'incentive')
+        : num(a.type === 'Contractual' ? 'Daily wage as per contract (₹ a day)' : 'Daily wage (₹ a day)', 'dailyRate', 'Paid for days worked, about ' + CF.workingDays + ' days a month')) +
+      chk('Overtime eligible', 'otEligible') + (perm ? chk('Provident fund applies', 'pf') : '') + chk('Gets festival bonus', 'festival') +
+      '</div><p class="flash" id="addprev">' + addPrev() + '</p><p class="err" role="alert">' + esc(S.addErr) + '</p><div class="row"><button class="btn" data-act="addsave">Save employee</button><button class="btn alt" data-act="addclose">Cancel</button></div></dialog>';
+  }
+  function confirmDlg() {
+    const e = C.byId(S.confirm);
+    return '<dialog class="modal" open aria-label="Remove employee"><h2>Remove ' + esc(e.name) + '?</h2><p>' + e.id + ' · ' + esc(e.dept) + '. Their past payslips stay on record. They will not appear in new payroll runs and can no longer sign in. You can restore them later.</p><div class="row"><button class="btn" data-act="removego">Remove employee</button><button class="btn alt" data-act="removeno">Cancel</button></div></dialog>';
+  }
+  function reopenRun() { const b = DEC(); if (b.status === 'calculated') { b.status = 'not-run'; delete b.calculatedOn; saveRun(); } }
+  function dropFromRun(id) {
+    const b = DEC(); if (b.status !== 'not-run' && b.status !== 'calculated') return;
+    b.records = b.records.filter(r => r.empId !== id);
+    b.status = (live().length && b.records.length === live().length) ? 'calculated' : 'not-run';
+    if (b.status === 'calculated') b.calculatedOn = b.calculatedOn || CF.today; else delete b.calculatedOn;
+    saveRun();
+  }
+  function modal() {
+    const e = C.byId(S.view), r = C.batchOf(S.month).records.find(x => x.empId === e.id);
+    return '<dialog class="modal" open aria-label="Payslip">' + slip(e, r) + '<div class="row" style="margin-top:.8rem"><button class="btn" data-act="print">Download payslip</button><button class="btn alt" data-act="close">Close</button></div></dialog>';
+  }
+  function run() {
+    const b = DEC(), st = b.status, N = live().length, order = ['not-run', 'calculated', 'approved', 'paid'], at = order.indexOf(st);
+    const names = ['Enter inputs', 'Calculate', 'Approve', 'Record payment'], locked = st === 'approved' || st === 'paid';
+    const rec = id => b.records.find(x => x.empId === id);
+    const na = t => '<span class="mut na">' + t + '</span>';
+    const inp = (e, dis) => {
+      const i = S.inputs[e.id] || (S.inputs[e.id] = { daysWorked: 26, lopDays: 0, otHours: 0, sales: e.commissionPct ? e.salesAvg : 0 });
+      const f = (k, label) => '<label class="mut">' + label + '<input class="mini" type="number" min="0" data-i="' + e.id + '" data-k="' + k + '" value="' + i[k] + '"' + (dis ? ' disabled' : '') + '></label>';
+      return '<div class="row">' + (e.basis === 'daily' ? f('daysWorked', 'Days worked') : f('lopDays', 'Absent days')) + (e.otEligible ? f('otHours', 'Overtime hours') : na('No overtime')) + (e.commissionPct > 0 ? f('sales', 'Sales (₹)') : na('No commission')) + '</div>';
+    };
+    const shown = live().filter(e => S.rdept === 'All' || e.dept === S.rdept), todo = shown.filter(e => !rec(e.id)).length;
+    const tot = b.records.reduce((s, r) => s + r.net, 0), allOk = b.records.every(r => r.onTime);
+    const act = st === 'not-run' ? '<button class="btn" data-act="calc"' + (todo ? '' : ' disabled') + '>' + (S.rdept === 'All' ? 'Calculate all remaining' : 'Calculate ' + esc(S.rdept)) + ' (' + todo + ')</button><span class="mut">Or calculate one employee at a time with the button on each row.</span>'
+      : st === 'calculated' ? '<button class="btn" data-act="approve">Approve and create payslips</button><button class="btn alt" data-act="reset">Clear calculations</button>'
+      : st === 'approved' ? '<label class="fld">Payment date<input type="date" id="pd" value="' + (S.payDate || b.dueDate) + '"></label><button class="btn" data-act="pay">Record payment</button><span class="mut">Due ' + fd(b.dueDate) + '. A later date is flagged as a delay.</span>'
+      : '<span class="chip ' + (allOk ? 'ok' : 'late') + '">' + (allOk ? 'Paid on time' : 'Paid late') + '</span><button class="btn alt" data-act="reset">Reset demo</button>';
+    return '<div class="row"><h2 class="sp" style="font-size:1.4rem">Run payroll · ' + C.monthLabel(CF.currentMonth) + '</h2></div><ol class="steps">' + names.map((n, i) => '<li class="' + (i < at + 1 ? 'done' : i === at + 1 ? 'on' : '') + '">' + n + '</li>').join('') + '</ol>' +
+      '<section class="card"><div class="row" style="gap:.8rem">' + act + '</div><p style="margin:.8rem 0 0"><b>Calculated ' + b.records.length + ' of ' + N + '</b>' + (b.records.length ? ' · Net pay so far <b class="num">' + inr(tot) + '</b>' : '') + (st === 'not-run' && b.records.length ? ' · Approval opens when all ' + N + ' are calculated.' : '') + '</p></section>' +
+      '<div class="row"><label class="fld">Department<select data-act="rdept">' + ['All'].concat(Array.from(new Set(live().map(e => e.dept)))).map(d => '<option' + (d === S.rdept ? ' selected' : '') + '>' + esc(d) + '</option>').join('') + '</select></label><p class="mut sp" style="margin:0">Overtime and commission fields appear only for employees whose pay terms include them. Everyone else shows “No overtime” or “No commission”. Daily-wage staff are paid for days worked; monthly staff lose pay only for absent days.</p></div>' +
+      '<section class="card tw"><table class="tbl"><tr><th>Employee</th><th>Department</th><th>Type</th><th>Inputs for the month</th><th class="r">Net pay</th><th></th></tr>' + shown.map(e => {
+        const r = rec(e.id), dis = !!r || locked;
+        return '<tr><td>' + esc(e.name) + '<span class="mut"> · ' + e.id + '</span></td><td>' + esc(e.dept) + '</td><td>' + e.type + (e.basis === 'daily' ? '<span class="mut"> · daily wage</span>' : '') + '</td><td>' + inp(e, dis) + '</td><td class="r num">' + (r ? inr(r.net) : '<span class="mut">Not calculated</span>') + '</td><td>' + (locked ? '' : r ? '<button class="link" data-act="editone" data-id="' + e.id + '">Edit</button>' : '<button class="btn alt sm" data-act="calcone" data-id="' + e.id + '">Calculate</button>') + '</td></tr>';
+      }).join('') + '</table></section>';
+  }
+
+  /* ---------- actions ---------- */
+  function csv() {
+    const b = C.batchOf(S.month), lines = [['Employee ID', 'Name', 'Department', 'Gross', 'Deductions', 'Net', 'Due date', 'Paid on', 'Days late']];
+    b.records.forEach(r => { const e = C.byId(r.empId); lines.push([r.empId, e.name, e.dept, r.gross, r.totalDeductions, r.net, r.dueDate, r.paidOn, r.delayDays]); });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.map(l => l.join(',')).join('\n')], { type: 'text/csv' }));
+    a.download = 'payroll-' + S.month + '.csv'; a.click();
+  }
+  function signIn(role, user, pw) {
+    const res = C.login(role, user, pw);
+    if (!res.ok) { S.err = res.message; return render(); }
+    S.user = res; S.err = ''; S.tab = res.role === 'hr' ? 'overview' : 'pay'; S.calc = null;
+    try { sessionStorage.setItem('cts-user', JSON.stringify(res)); } catch (e) {}
+    render();
+  }
+  function addRec(e) { const b = DEC(), p = C.computePay(e, CF.currentMonth, S.inputs[e.id]); p.dueDate = b.dueDate; p.status = 'calculated'; b.records = b.records.filter(r => r.empId !== e.id).concat(p); }
+  function finish() { const b = DEC(); b.records.sort((x, y) => x.empId < y.empId ? -1 : 1); if (b.records.length === live().length) { b.status = 'calculated'; b.calculatedOn = CF.today; } saveRun(); }
+  const A = {
+    out() { S.user = null; S.calc = null; try { sessionStorage.removeItem('cts-user'); } catch (e) {} },
+    tab(d) { S.tab = d.t; S.view = null; S.msg = ''; },
+    view(d) { S.view = d.id; }, close() { S.view = null; },
+    print() {
+      const e = C.byId(S.view || S.user.empId), r = C.batchOf(S.month).records.find(x => x.empId === e.id);
+      let p = document.getElementById('pr');
+      if (!p) { p = document.createElement('div'); p.id = 'pr'; document.body.appendChild(p); }
+      p.innerHTML = slip(e, r);
+      document.body.classList.add('printing');
+      window.print();
+      return false;
+    },
+    csv() { csv(); return false; },
+    demo(d) { S.role = d.r; return signIn(d.r, d.u, d.p), false; },
+    calc() { live().filter(e => (S.rdept === 'All' || e.dept === S.rdept) && !DEC().records.some(r => r.empId === e.id)).forEach(addRec); finish(); },
+    calcone(d) { addRec(C.byId(d.id)); finish(); },
+    editone(d) { const b = DEC(); b.records = b.records.filter(r => r.empId !== d.id); b.status = 'not-run'; delete b.calculatedOn; saveRun(); },
+    approve() { const b = DEC(); if (b.status !== 'calculated') return false; b.status = 'approved'; b.approvedOn = CF.today; b.records.forEach(r => r.status = 'approved'); saveRun(); },
+    pay() {
+      const b = DEC(), d = $('#pd').value || b.dueDate; S.payDate = d;
+      b.records.forEach(r => { r.paidOn = d; r.delayDays = Math.max(0, C.daysBetween(b.dueDate, d)); r.onTime = r.delayDays === 0; r.status = 'paid'; });
+      b.status = 'paid'; saveRun();
+    },
+    calcreset() { S.calc = calcDefaults(C.byId(S.user.empId)); },
+    addopen() { S.add = { name: '', role: '', dept: deptList()[0], type: 'Permanent', basis: 'monthly', join: CF.today, basic: 0, hra: 0, medical: 0, conveyance: 0, dailyRate: 0, commissionPct: 0, salesTarget: 0, incentive: 0, otEligible: false, pf: true, festival: true }; S.addErr = ''; S.msg = ''; },
+    addclose() { S.add = null; },
+    addsave() {
+      const a = S.add, n = v => +v || 0, daily = a.basis === 'daily';
+      if (!a.name.trim()) { S.addErr = 'Enter the employee’s full name.'; return; }
+      if (daily ? n(a.dailyRate) <= 0 : n(a.basic) <= 0) { S.addErr = daily ? 'Enter the daily rate.' : 'Enter the basic salary.'; return; }
+      const e = C.addEmployee({ name: a.name.trim(), role: a.role.trim() || 'Employee', dept: a.dept, type: a.type, basis: a.basis, join: a.join || CF.today, basic: daily ? 0 : n(a.basic), hra: daily ? 0 : n(a.hra), medical: daily ? 0 : n(a.medical), conveyance: daily ? 0 : n(a.conveyance), dailyRate: daily ? n(a.dailyRate) : 0, otEligible: !!a.otEligible, commissionPct: daily ? 0 : n(a.commissionPct), salesTarget: daily ? 0 : n(a.salesTarget), incentive: daily ? 0 : n(a.incentive), salesAvg: daily ? 0 : n(a.salesTarget), pf: !daily && !!a.pf, festival: !!a.festival });
+      S.add = null; S.addErr = ''; S.msg = e.name + ' was added as ' + e.id + '. They can sign in with that ID.'; reopenRun();
+    },
+    askremove(d) { S.confirm = d.id; }, removeno() { S.confirm = null; },
+    removego() { const e = C.byId(S.confirm); C.removeEmployee(e.id); S.confirm = null; S.msg = e.name + ' (' + e.id + ') was removed. Past payslips are kept.'; dropFromRun(e.id); },
+    restore(d) { const e = C.byId(d.id); C.restoreEmployee(d.id); S.msg = e.name + ' was restored.'; reopenRun(); },
+    reset() { const b = DEC(); b.status = 'not-run'; b.records = []; delete b.calculatedOn; delete b.approvedOn; S.payDate = ''; try { localStorage.removeItem('cts-dec-run'); } catch (e) {} }
+  };
+
+  const root = $('#app');
+  function render() {
+    root.innerHTML = !S.user ? loginView() : S.user.role === 'hr' ? hrView() : empView();
+    root.querySelectorAll('dialog[open]').forEach(d => { d.removeAttribute('open'); d.showModal(); });
+    if (S.user && !paid().includes(S.month)) S.month = paid().pop();
+  }
+  root.addEventListener('click', ev => {
+    const t = ev.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT') return;
+    const f = A[t.dataset.act]; if (!f) return;
+    if (f(t.dataset) !== false) render();
+  });
+  root.addEventListener('change', ev => {
+    const t = ev.target;
+    if (t.name === 'role') { S.role = t.value; S.err = ''; render(); }
+    else if (t.dataset.act === 'month') { S.month = t.value; render(); }
+    else if (t.dataset.act === 'dept') { S.dept = t.value; render(); }
+    else if (t.dataset.act === 'rdept') { S.rdept = t.value; render(); }
+    else if (t.dataset.act === 'showgone') { S.showRemoved = t.checked; render(); }
+    else if (t.dataset.n && (t.tagName === 'SELECT' || t.type === 'checkbox')) { S.add[t.dataset.n] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.n === 'type') { S.add.basis = t.value === 'Permanent' ? 'monthly' : 'daily'; S.add.pf = t.value === 'Permanent'; } render(); }
+    else if (t.dataset.c && (t.tagName === 'SELECT' || t.type === 'checkbox')) { S.calc[t.dataset.c] = t.type === 'checkbox' ? t.checked : t.value; render(); }
+  });
+  root.addEventListener('input', ev => {
+    const t = ev.target;
+    if (t.id === 'q') { S.q = t.value; $('#tb').innerHTML = staffRows(); }
+    else if (t.dataset.c && t.tagName !== 'SELECT' && t.type !== 'checkbox') { S.calc[t.dataset.c] = +t.value || 0; $('#ctcout').innerHTML = ctcOut(); $('#ctcout').classList.add('noanim'); }
+    else if (t.dataset.n && t.tagName !== 'SELECT' && t.type !== 'checkbox') { S.add[t.dataset.n] = t.type === 'number' ? (+t.value || 0) : t.value; const pv = $('#addprev'); if (pv) pv.textContent = addPrev(); }
+    else if (t.dataset.i) { S.inputs[t.dataset.i][t.dataset.k] = Math.max(0, +t.value || 0); }
+  });
+  root.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.target);
+    signIn(f.get('role'), f.get('user'), f.get('pw') || CF.demo.employeePassword);
+  });
+  root.addEventListener('close', () => { S.view = null; S.add = null; S.confirm = null; }, true);
+  window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+  render();
+})();
+
+</script>
+</body>
+</html>
